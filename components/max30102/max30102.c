@@ -121,10 +121,14 @@ esp_err_t max30102_read_part_id(uint8_t *id)
 
 
 /**
- * @brief GPIO 中断服务程序。，
+ * @brief GPIO 中断服务程序。
  * 这里只做"给信号量"一件事：ISR 里不做 I2C（会阻塞）、不打日志。
+ *
+ * 不用 IRAM_ATTR：GPIO 的中断续接器在 flash 里
+ * （CONFIG_GPIO_CTRL_FUNC_IN_IRAM 未开），cache 关闭期间中断会被推迟，
+ * 这个函数没有机会在 IRAM 里被调用。
  */
-static void IRAM_ATTR max30102_int_isr(void *arg)
+static void max30102_int_isr(void *arg)
 {
     (void)arg;
     BaseType_t hp = pdFALSE;

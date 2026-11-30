@@ -188,7 +188,10 @@ static bool              s_irq_disabled;
 static volatile uint32_t s_irq_count;
 static volatile int64_t  s_irq_win_start_us;
 
-static void IRAM_ATTR touch_isr(void *arg)
+/* GPIO 中断：只计数 + 给信号量。
+ * 不用 IRAM_ATTR：GPIO 的中断续接器在 flash 里
+ * （CONFIG_GPIO_CTRL_FUNC_IN_IRAM 未开），cache 关闭期间中断会被推迟。 */
+static void touch_isr(void *arg)
 {
     (void)arg;
 

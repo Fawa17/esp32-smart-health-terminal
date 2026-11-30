@@ -35,9 +35,12 @@ static TaskHandle_t            s_task;
 static sys_pm_hooks_t          s_hooks;
 static bool                  (*s_busy_check)(void);
 
-/* 按键中断                                                           */
-
-static void IRAM_ATTR key_isr(void *arg)
+/* 按键中断
+ *
+ * 不用 IRAM_ATTR：GPIO 的中断续接器（gpio_isr）本身在 flash 里
+ * （CONFIG_GPIO_CTRL_FUNC_IN_IRAM 未开），cache 关闭期间这个中断
+ * 根本不会被派发到这里，标记 IRAM_ATTR 只是白占 IRAM。 */
+static void key_isr(void *arg)
 {
     (void)arg;
     BaseType_t hp = pdFALSE;

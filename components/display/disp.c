@@ -44,7 +44,15 @@ static SemaphoreHandle_t         s_flush_done;  /* SPI 传完的信号量 */
 static bool                      s_inited;
 
 
-/* SPI 传输完成回调（在中断上下文里跑） */
+/* SPI 传输完成回调（在中断上下文里跑）
+ *
+ * 这里必须保留 IRAM_ATTR：本工程开了 CONFIG_SPI_MASTER_ISR_IN_IRAM，
+ * SPI 中断服务程序本身在 IRAM 里，cache 关闭期间也会被调用，并且它会
+ * 直接回调到这里。如果这个函数留在 flash，"写 flash 期间 cache 关闭"
+ * 的窗口里一旦有传输完成中断就会跳进不可访问的内存。
+ *
+ * 对比：GPIO 类的中断（按键、传感器 INT、触摸）不用标，因为
+ * CONFIG_GPIO_CTRL_FUNC_IN_IRAM 没开，续接器本来就在 flash 里。 */
 static bool IRAM_ATTR on_color_trans_done(esp_lcd_panel_io_handle_t io,
                                           esp_lcd_panel_io_event_data_t *edata,
                                           void *user_ctx)
